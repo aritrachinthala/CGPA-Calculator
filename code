@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPA & CGPA Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f2f6fc;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1,h2{
+    text-align:center;
+    color:#2c3e50;
+    margin-bottom:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:20px;
+}
+
+table th,table td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+input,select{
+    width:100%;
+    padding:8px;
+}
+
+button{
+    padding:10px 18px;
+    margin:8px 5px;
+    border:none;
+    background:#007BFF;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.section{
+    margin-top:25px;
+}
+
+.result{
+    margin-top:15px;
+    font-size:20px;
+    color:green;
+    font-weight:bold;
+}
+
+label{
+    display:block;
+    margin-top:10px;
+    margin-bottom:5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎓 GPA / CGPA Calculator</h1>
+
+<h2>Semester Subjects</h2>
+
+<table id="subjectTable">
+<tr>
+<th>Subject</th>
+<th>Credits</th>
+<th>Grade</th>
+</tr>
+</table>
+
+<button onclick="addRow()">Add Subject</button>
+<button onclick="calculateGPA()">Calculate GPA</button>
+
+<div class="result" id="gpaResult">
+Semester GPA : --
+</div>
+
+<div class="section">
+
+<h2>Running CGPA</h2>
+
+<label>Previous CGPA</label>
+<input type="number" id="prevCGPA" step="0.01">
+
+<label>Completed Credits</label>
+<input type="number" id="completedCredits">
+
+<button onclick="calculateCGPA()">Calculate CGPA</button>
+
+<div class="result" id="cgpaResult">
+Current CGPA : --
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>🎯 What If Mode</h2>
+
+<label>Future Semester Credits</label>
+<input type="number" id="futureCredits">
+
+<label>Expected GPA</label>
+<input type="number" id="futureGPA" step="0.01">
+
+<button onclick="predictCGPA()">Predict CGPA</button>
+
+<div class="result" id="predictResult">
+Predicted Graduation CGPA : --
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+window.onload=function(){
+    addRow();
+}
+
+function addRow(){
+
+    let table=document.getElementById("subjectTable");
+
+    let row=table.insertRow();
+
+    row.innerHTML=`
+        <td><input type="text" placeholder="Subject Name"></td>
+
+        <td><input type="number" class="credit" min="1"></td>
+
+        <td>
+        <select class="grade">
+            <option value="10">O (10)</option>
+            <option value="9">A+ (9)</option>
+            <option value="8">A (8)</option>
+            <option value="7">B+ (7)</option>
+            <option value="6">B (6)</option>
+            <option value="5">C (5)</option>
+            <option value="0">F (0)</option>
+        </select>
+        </td>
+    `;
+}
+
+let semesterCredits=0;
+let semesterGPA=0;
+
+function calculateGPA(){
+
+    let credits=document.getElementsByClassName("credit");
+    let grades=document.getElementsByClassName("grade");
+
+    let totalCredits=0;
+    let totalPoints=0;
+
+    for(let i=0;i<credits.length;i++){
+
+        let c=parseFloat(credits[i].value)||0;
+        let g=parseFloat(grades[i].value);
+
+        totalCredits+=c;
+        totalPoints+=c*g;
+    }
+
+    if(totalCredits==0){
+        alert("Please enter subject credits.");
+        return;
+    }
+
+    semesterCredits=totalCredits;
+    semesterGPA=(totalPoints/totalCredits).toFixed(2);
+
+    document.getElementById("gpaResult").innerHTML=
+    "Semester GPA : "+semesterGPA;
+}
+
+function calculateCGPA(){
+
+    if(semesterCredits==0){
+        alert("Calculate Semester GPA first.");
+        return;
+    }
+
+    let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
+    let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
+
+    let totalQuality=(prevCGPA*completedCredits)+(semesterGPA*semesterCredits);
+
+    let totalCredits=completedCredits+semesterCredits;
+
+    let cgpa=(totalQuality/totalCredits).toFixed(2);
+
+    document.getElementById("cgpaResult").innerHTML=
+    "Current CGPA : "+cgpa;
+}
+
+function predictCGPA(){
+
+    if(semesterCredits==0){
+        alert("Calculate Semester GPA first.");
+        return;
+    }
+
+    let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
+    let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
+    let futureCredits=parseFloat(document.getElementById("futureCredits").value)||0;
+    let futureGPA=parseFloat(document.getElementById("futureGPA").value)||0;
+
+    let quality=(prevCGPA*completedCredits)+(semesterGPA*semesterCredits);
+
+    quality+=futureCredits*futureGPA;
+
+    let totalCredits=completedCredits+semesterCredits+futureCredits;
+
+    let predicted=(quality/totalCredits).toFixed(2);
+
+    document.getElementById("predictResult").innerHTML=
+    "Predicted Graduation CGPA : "+predicted;
+}
+
+</script>
+
+</body>
+</html>
+  
