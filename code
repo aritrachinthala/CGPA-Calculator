@@ -1,145 +1,287 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>GPA & CGPA Calculator</title>
 
 <style>
+
 *{
+
     margin:0;
+
     padding:0;
+
     box-sizing:border-box;
+
     font-family:Arial,sans-serif;
+
 }
 
 body{
+
     background:#f2f6fc;
-    display:flex;
-    justify-content:center;
+
     padding:30px;
+
 }
 
 .container{
-    width:90%;
-    max-width:900px;
-    background:white;
-    padding:25px;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,0.2);
+
+    max-width:1000px;
+
+    margin:auto;
+
 }
 
-h1,h2{
+h1{
+
     text-align:center;
+
     color:#2c3e50;
+
+    margin-bottom:25px;
+
+}
+
+.card{
+
+    background:white;
+
+    padding:20px;
+
+    margin-bottom:25px;
+
+    border-radius:12px;
+
+    box-shadow:0 5px 12px rgba(0,0,0,.12);
+
+}
+
+h2{
+
     margin-bottom:15px;
+
+    color:#34495e;
+
 }
 
 table{
+
     width:100%;
+
     border-collapse:collapse;
-    margin-bottom:20px;
+
+    margin-bottom:15px;
+
 }
 
-table th,table td{
-    border:1px solid #ccc;
+th,td{
+
+    border:1px solid #ddd;
+
     padding:10px;
+
     text-align:center;
+
 }
 
 input,select{
+
     width:100%;
+
     padding:8px;
+
 }
 
 button{
+
     padding:10px 18px;
-    margin:8px 5px;
+
     border:none;
-    background:#007BFF;
-    color:white;
-    border-radius:5px;
+
+    border-radius:6px;
+
     cursor:pointer;
+
+    color:white;
+
+    margin:5px;
+
 }
 
-button:hover{
-    background:#0056b3;
+.add{
+
+    background:#27ae60;
+
 }
 
-.section{
-    margin-top:25px;
+.calc{
+
+    background:#2980b9;
+
+}
+
+.remove{
+
+    background:#e74c3c;
+
 }
 
 .result{
-    margin-top:15px;
+
     font-size:20px;
-    color:green;
+
     font-weight:bold;
+
+    color:#2c3e50;
+
+    margin-top:10px;
+
 }
 
-label{
-    display:block;
-    margin-top:10px;
-    margin-bottom:5px;
+.summary{
+
+    display:flex;
+
+    gap:20px;
+
+    flex-wrap:wrap;
+
 }
+
+.box{
+
+    flex:1;
+
+    min-width:200px;
+
+    background:#ecf0f1;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    text-align:center;
+
+}
+
+.box h3{
+
+    margin-bottom:10px;
+
+}
+
 </style>
 
 </head>
+
 <body>
 
 <div class="container">
 
-<h1>🎓 GPA / CGPA Calculator</h1>
+<h1>GPA / CGPA Calculator</h1>
 
-<h2>Semester Subjects</h2>
+<div class="card">
+
+<h2>Semester GPA</h2>
 
 <table id="subjectTable">
+
 <tr>
+
 <th>Subject</th>
+
 <th>Credits</th>
+
 <th>Grade</th>
+
+<th>Action</th>
+
 </tr>
+
 </table>
 
-<button onclick="addRow()">Add Subject</button>
-<button onclick="calculateGPA()">Calculate GPA</button>
+<button class="add" onclick="addSubject()">Add Subject</button>
+
+<button class="calc" onclick="calculateGPA()">Calculate GPA</button>
 
 <div class="result" id="gpaResult">
-Semester GPA : --
+
+Semester GPA : 0.00
+
 </div>
 
-<div class="section">
+</div>
 
-<h2>Running CGPA</h2>
+<div class="card">
+
+<h2>Current CGPA</h2>
 
 <label>Previous CGPA</label>
+
 <input type="number" id="prevCGPA" step="0.01">
 
-<label>Completed Credits</label>
+<br><br>
+
+<label>Total Completed Credits</label>
+
 <input type="number" id="completedCredits">
 
-<button onclick="calculateCGPA()">Calculate CGPA</button>
+<br><br>
+
+<button class="calc" onclick="calculateCGPA()">
+
+Update Running CGPA
+
+</button>
 
 <div class="result" id="cgpaResult">
-Current CGPA : --
-</div>
+
+Running CGPA : 0.00
 
 </div>
 
-<div class="section">
+</div>
 
-<h2>🎯 What If Mode</h2>
+<div class="card">
 
-<label>Future Semester Credits</label>
+<h2>Future Prediction</h2>
+
+<label>Remaining Semesters</label>
+
+<input type="number" id="futureSemesters">
+
+<br><br>
+
+<label>Average Credits per Semester</label>
+
 <input type="number" id="futureCredits">
 
-<label>Expected GPA</label>
+<br><br>
+
+<label>Expected GPA Every Semester</label>
+
 <input type="number" id="futureGPA" step="0.01">
 
-<button onclick="predictCGPA()">Predict CGPA</button>
+<br><br>
 
-<div class="result" id="predictResult">
-Predicted Graduation CGPA : --
+<button class="calc" onclick="predictCGPA()">
+
+Predict Graduation CGPA
+
+</button>
+
+<div class="result" id="prediction">
+
+Expected CGPA : 0.00
+
 </div>
 
 </div>
@@ -148,113 +290,170 @@ Predicted Graduation CGPA : --
 
 <script>
 
-window.onload=function(){
-    addRow();
+let currentSemesterCredits=0;
+
+let currentSemesterPoints=0;
+
+function addSubject(){
+
+let table=document.getElementById("subjectTable");
+
+let row=table.insertRow();
+
+row.innerHTML=`
+
+<td><input placeholder="Subject"></td>
+
+<td><input type="number" class="credit"></td>
+
+<td>
+
+<select class="grade">
+
+<option value="10">O (10)</option>
+
+<option value="9">A+ (9)</option>
+
+<option value="8">A (8)</option>
+
+<option value="7">B+ (7)</option>
+
+<option value="6">B (6)</option>
+
+<option value="5">C (5)</option>
+
+<option value="0">F (0)</option>
+
+</select>
+
+</td>
+
+<td>
+
+<button class="remove"
+
+onclick="removeRow(this)">
+
+X
+
+</button>
+
+</td>
+
+`;
+
 }
 
-function addRow(){
+function removeRow(btn){
 
-    let table=document.getElementById("subjectTable");
+btn.parentElement.parentElement.remove();
 
-    let row=table.insertRow();
-
-    row.innerHTML=`
-        <td><input type="text" placeholder="Subject Name"></td>
-
-        <td><input type="number" class="credit" min="1"></td>
-
-        <td>
-        <select class="grade">
-            <option value="10">O (10)</option>
-            <option value="9">A+ (9)</option>
-            <option value="8">A (8)</option>
-            <option value="7">B+ (7)</option>
-            <option value="6">B (6)</option>
-            <option value="5">C (5)</option>
-            <option value="0">F (0)</option>
-        </select>
-        </td>
-    `;
 }
 
-let semesterCredits=0;
-let semesterGPA=0;
+addSubject();
 
 function calculateGPA(){
 
-    let credits=document.getElementsByClassName("credit");
-    let grades=document.getElementsByClassName("grade");
+let credits=document.querySelectorAll(".credit");
 
-    let totalCredits=0;
-    let totalPoints=0;
+let grades=document.querySelectorAll(".grade");
 
-    for(let i=0;i<credits.length;i++){
+let totalCredits=0;
 
-        let c=parseFloat(credits[i].value)||0;
-        let g=parseFloat(grades[i].value);
+let totalPoints=0;
 
-        totalCredits+=c;
-        totalPoints+=c*g;
-    }
+for(let i=0;i<credits.length;i++){
 
-    if(totalCredits==0){
-        alert("Please enter subject credits.");
-        return;
-    }
+let c=parseFloat(credits[i].value)||0;
 
-    semesterCredits=totalCredits;
-    semesterGPA=(totalPoints/totalCredits).toFixed(2);
+let g=parseFloat(grades[i].value);
 
-    document.getElementById("gpaResult").innerHTML=
-    "Semester GPA : "+semesterGPA;
+totalCredits+=c;
+
+totalPoints+=c*g;
+
+}
+
+let gpa=0;
+
+if(totalCredits>0)
+
+gpa=totalPoints/totalCredits;
+
+currentSemesterCredits=totalCredits;
+
+currentSemesterPoints=totalPoints;
+
+document.getElementById("gpaResult").innerHTML=
+
+"Semester GPA : "+gpa.toFixed(2);
+
 }
 
 function calculateCGPA(){
 
-    if(semesterCredits==0){
-        alert("Calculate Semester GPA first.");
-        return;
-    }
+calculateGPA();
 
-    let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
-    let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
+let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
 
-    let totalQuality=(prevCGPA*completedCredits)+(semesterGPA*semesterCredits);
+let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
 
-    let totalCredits=completedCredits+semesterCredits;
+let oldPoints=prevCGPA*completedCredits;
 
-    let cgpa=(totalQuality/totalCredits).toFixed(2);
+let totalCredits=completedCredits+currentSemesterCredits;
 
-    document.getElementById("cgpaResult").innerHTML=
-    "Current CGPA : "+cgpa;
+let totalPoints=oldPoints+currentSemesterPoints;
+
+let cgpa=0;
+
+if(totalCredits>0)
+
+cgpa=totalPoints/totalCredits;
+
+document.getElementById("cgpaResult").innerHTML=
+
+"Running CGPA : "+cgpa.toFixed(2);
+
 }
 
 function predictCGPA(){
 
-    if(semesterCredits==0){
-        alert("Calculate Semester GPA first.");
-        return;
-    }
+calculateGPA();
 
-    let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
-    let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
-    let futureCredits=parseFloat(document.getElementById("futureCredits").value)||0;
-    let futureGPA=parseFloat(document.getElementById("futureGPA").value)||0;
+let prevCGPA=parseFloat(document.getElementById("prevCGPA").value)||0;
 
-    let quality=(prevCGPA*completedCredits)+(semesterGPA*semesterCredits);
+let completedCredits=parseFloat(document.getElementById("completedCredits").value)||0;
 
-    quality+=futureCredits*futureGPA;
+let futureSem=parseFloat(document.getElementById("futureSemesters").value)||0;
 
-    let totalCredits=completedCredits+semesterCredits+futureCredits;
+let futureCredits=parseFloat(document.getElementById("futureCredits").value)||0;
 
-    let predicted=(quality/totalCredits).toFixed(2);
+let futureGPA=parseFloat(document.getElementById("futureGPA").value)||0;
 
-    document.getElementById("predictResult").innerHTML=
-    "Predicted Graduation CGPA : "+predicted;
+let completedPoints=prevCGPA*completedCredits;
+
+let currentPoints=currentSemesterPoints;
+
+let futurePoints=futureSem*futureCredits*futureGPA;
+
+let totalPoints=completedPoints+currentPoints+futurePoints;
+
+let totalCredits=completedCredits+currentSemesterCredits+(futureSem*futureCredits);
+
+let expected=0;
+
+if(totalCredits>0)
+
+expected=totalPoints/totalCredits;
+
+document.getElementById("prediction").innerHTML=
+
+"Expected Graduation CGPA : "+expected.toFixed(2);
+
 }
 
 </script>
 
 </body>
+
 </html>
-  
